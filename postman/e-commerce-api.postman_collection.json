@@ -61,6 +61,25 @@
     },
     {
       "name": "Login - test customer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login succeeds\", function () { pm.response.to.have.status(200); });",
+              "const response = pm.response.json();",
+              "const token = response.token || response.data?.token;",
+              "pm.test(\"Login returns a token and user\", function () {",
+              "  pm.expect(token).to.be.a(\"string\").and.not.empty;",
+              "  const user = response.user || response.data?.user || response;",
+              "  pm.expect(user.email).to.be.a(\"string\");",
+              "});",
+              "pm.collectionVariables.set(\"authToken\", token);"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -74,6 +93,37 @@
           "raw": "{\n  \"email\": \"customer@commerce.com\",\n  \"password\": \"123456\"\n}"
         },
         "url": "{{baseUrl}}/login"
+      }
+    },
+    {
+      "name": "Verify test customer token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Token verification succeeds\", function () { pm.response.to.have.status(200); });",
+              "const response = pm.response.json();",
+              "const user = response.user || response.data?.user || response;",
+              "const renewedToken = response.token || response.data?.token;",
+              "pm.test(\"Verification returns the user\", function () {",
+              "  pm.expect(user.email).to.be.a(\"string\");",
+              "});",
+              "if (renewedToken) pm.collectionVariables.set(\"authToken\", renewedToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "{{authToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/verify"
       }
     }
   ]

@@ -8,6 +8,9 @@ export const setLanguage = (language) => ({ type: SET_LANGUAGE, payload: languag
 
 let rolesRequest = null;
 
+const getResponseToken = (data) => data?.token || data?.data?.token;
+const getResponseUser = (data) => data?.user || data?.data?.user || data?.data || data;
+
 // The request runs only when a page actually needs roles and the store is empty.
 export const fetchRoles = () => (dispatch, getState) => {
   const { roles } = getState().client;
@@ -27,28 +30,46 @@ export const fetchRoles = () => (dispatch, getState) => {
 
 export const login = ({ credentials, rememberMe }) => async (dispatch) => {
   const { data } = await apiClient.post("/login", credentials);
-  setAuthorizationToken(data.token);
-  if (rememberMe) localStorage.setItem("token", data.token);
+  const token = getResponseToken(data);
+  if (!token) throw new Error("Login response did not include a token.");
+
+  setAuthorizationToken(token);
+  if (rememberMe) localStorage.setItem("token", token);
   else localStorage.removeItem("token");
-  dispatch(setUser(data));
+  dispatch(setUser(getResponseUser(data)));
   return data;
 };
 
 export const verifyToken = () => async (dispatch) => {
   const token = localStorage.getItem("token");
-  if (!token) return null;
+  if (!token) {
+    clearAuthorizationToken();
+    return null;
+  }
+
+  setAuthorizationToken(token);
   try {
-    setAuthorizationToken(token);
     const { data } = await apiClient.get("/verify");
-    const renewedToken = data.token || token;
+    const user = getResponseUser(data);
+    if (data?.authorized === false || data?.isAuthorized === false || !user?.email) {
+      localStorage.removeItem("token");
+      clearAuthorizationToken();
+      dispatch(setUser({}));
+      return null;
+    }
+
+    const renewedToken = getResponseToken(data) || token;
     localStorage.setItem("token", renewedToken);
     setAuthorizationToken(renewedToken);
-    dispatch(setUser(data));
+    dispatch(setUser(user));
     return data;
-  } catch {
-    localStorage.removeItem("token");
-    clearAuthorizationToken();
-    dispatch(setUser({}));
-    return null;
+  } catch (error) {
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      localStorage.removeItem("token");
+      clearAuthorizationToken();
+      dispatch(setUser({}));
+      return null;
+    }
+    throw error;
   }
 };
