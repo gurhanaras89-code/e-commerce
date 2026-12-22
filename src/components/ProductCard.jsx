@@ -1,14 +1,20 @@
 import { Link } from "react-router-dom";
 import fallbackImage from "../assets/images/shopA1.png";
+import ImageWithFallback from "./ImageWithFallback";
+import { getImageUrl } from "../utils/imageUrl";
 
 function ProductCard({ product }) {
-  const image = product.images?.[0]?.url || fallbackImage;
+  const imageUrl = getImageUrl(product);
   const price = Number(product.price);
 
   return (
     <Link to={`/product/${product.id}`} className="product-card">
       <div className="product-image">
-        <img src={image} alt={product.name} />
+        <ImageWithFallback
+          source={imageUrl || fallbackImage}
+          local={!imageUrl}
+          alt={product.name}
+        />
       </div>
 
       <h3>{product.name}</h3>

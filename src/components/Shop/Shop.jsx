@@ -2,12 +2,14 @@ import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
+import ImageWithFallback from "../ImageWithFallback";
 import Footer from "../../layouts/Footer";
 import Header from "../../layouts/Header";
 import Logos from "../../layouts/Logos";
 import { fetchCategories, fetchProducts } from "../../store/actions/productActions";
 import { getCategoryPath, getCategoryTitle, getTopCategories } from "../../utils/categoryUtils";
 import ProductCard from "../ProductCard";
+import { getImageUrl } from "../../utils/imageUrl";
 import "./Shop.css";
 
 import shop1Image from "../../assets/images/shop1.png";
@@ -17,7 +19,6 @@ import shop4Image from "../../assets/images/shop4.png";
 import shop5Image from "../../assets/images/shop5.png";
 
 const categoryImages = [shop1Image, shop2Image, shop3Image, shop4Image, shop5Image];
-
 function Shop() {
   const dispatch = useDispatch();
   const {
@@ -81,10 +82,15 @@ function Shop() {
               const path = getCategoryPath(category);
               if (!path) return null;
               const rating = category.rating_value ?? category.rating;
+              const categoryImage = getImageUrl(category);
 
               return (
                 <Link className="category-card" key={category.id} to={path}>
-                  <img src={category.img || categoryImages[index % categoryImages.length]} alt="" />
+                  <ImageWithFallback
+                    source={categoryImage || categoryImages[index % categoryImages.length]}
+                    local={!categoryImage}
+                    alt=""
+                  />
                   <div className="category-overlay">
                     <h3>{getCategoryTitle(category)}</h3>
                     <span>{rating ?? ""}</span>
