@@ -6,11 +6,26 @@ import {
 } from "react-icons/fa";
 import { FaChevronDown } from "react-icons/fa6";
 import { Link } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Gravatar from "react-gravatar";
+import { fetchCategories } from "../store/actions/productActions";
+import { getCategoryGender, getCategoryPath, getCategoryTitle } from "../utils/categoryUtils";
+import "./Navbar.css";
 
 function Navbar() {
+  const dispatch = useDispatch();
   const user = useSelector((state) => state.client.user);
+  const { categories, categoriesError, categoriesFetchState } = useSelector((state) => state.product);
+  const categoryGroups = categories.reduce((groups, category) => {
+    const gender = getCategoryGender(category);
+    if (!gender) return groups;
+    if (!groups[gender]) groups[gender] = [];
+    groups[gender].push(category);
+    return groups;
+  }, {});
+
+  const retryCategories = () => dispatch(fetchCategories()).catch(() => {});
+
   return (
     <nav className="bg-white">
       <div
@@ -32,11 +47,35 @@ function Navbar() {
             <Link to="/">Home</Link>
           </li>
 
-          <li className="flex items-center gap-2 cursor-pointer hover:text-[#23A6F0]">
+          <li className="shop-menu-item flex items-center gap-2 cursor-pointer hover:text-[#23A6F0]">
             <Link to="/shop" className="flex items-center gap-2">
               Shop
               <FaChevronDown size={10} />
             </Link>
+            <div className="shop-dropdown">
+              {categoriesFetchState === "FETCHING" && <p role="status">Loading categories...</p>}
+              {categoriesFetchState === "ERROR" && (
+                <div className="shop-dropdown-error" role="alert">
+                  <span>{categoriesError}</span>
+                  <button type="button" onClick={retryCategories}>Retry</button>
+                </div>
+              )}
+              {categoriesFetchState === "FETCHED" && (
+                <div className="shop-dropdown-groups">
+                  {Object.entries(categoryGroups).map(([gender, group]) => (
+                    <section className="shop-dropdown-group" key={gender}>
+                      <h2>{gender === "kadin" ? "Women" : gender === "erkek" ? "Men" : gender}</h2>
+                      {group.map((category) => {
+                        const path = getCategoryPath(category);
+                        return path ? (
+                          <Link to={path} key={category.id}>{getCategoryTitle(category)}</Link>
+                        ) : null;
+                      })}
+                    </section>
+                  ))}
+                </div>
+              )}
+            </div>
           </li>
 
           <li className="cursor-pointer hover:text-[#252B42]">
