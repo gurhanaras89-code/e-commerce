@@ -2,6 +2,7 @@ import {
   SET_CATEGORIES,
   SET_CATEGORIES_ERROR,
   SET_CATEGORIES_FETCH_STATE,
+  SET_FETCH_ERROR,
   SET_FETCH_STATE,
   SET_FILTER,
   SET_LIMIT,
@@ -20,6 +21,7 @@ const initialState = {
   offset: 0,
   filter: "",
   fetchState: "NOT_FETCHED",
+  fetchError: null,
 };
 
 export default function productReducer(state = initialState, action) {
@@ -30,6 +32,7 @@ export default function productReducer(state = initialState, action) {
     case SET_PRODUCT_LIST: return { ...state, productList: action.payload };
     case SET_TOTAL: return { ...state, total: action.payload };
     case SET_FETCH_STATE: return { ...state, fetchState: action.payload };
+    case SET_FETCH_ERROR: return { ...state, fetchError: action.payload };
     case SET_LIMIT: return { ...state, limit: action.payload };
     case SET_OFFSET: return { ...state, offset: action.payload };
     case SET_FILTER: return { ...state, filter: action.payload };

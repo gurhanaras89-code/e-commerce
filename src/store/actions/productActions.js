@@ -2,6 +2,7 @@ import {
   SET_CATEGORIES,
   SET_CATEGORIES_ERROR,
   SET_CATEGORIES_FETCH_STATE,
+  SET_FETCH_ERROR,
   SET_FETCH_STATE,
   SET_FILTER,
   SET_LIMIT,
@@ -17,6 +18,7 @@ export const setCategoriesError = (error) => ({ type: SET_CATEGORIES_ERROR, payl
 export const setProductList = (productList) => ({ type: SET_PRODUCT_LIST, payload: productList });
 export const setTotal = (total) => ({ type: SET_TOTAL, payload: total });
 export const setFetchState = (fetchState) => ({ type: SET_FETCH_STATE, payload: fetchState });
+export const setFetchError = (error) => ({ type: SET_FETCH_ERROR, payload: error });
 export const setLimit = (limit) => ({ type: SET_LIMIT, payload: limit });
 export const setOffset = (offset) => ({ type: SET_OFFSET, payload: offset });
 export const setFilter = (filter) => ({ type: SET_FILTER, payload: filter });
@@ -52,4 +54,29 @@ export const fetchCategories = () => (dispatch, getState) => {
     });
 
   return categoriesRequest;
+};
+
+export const fetchProducts = () => async (dispatch, getState) => {
+  const { productList, fetchState } = getState().product;
+  if (fetchState === "FETCHED" || fetchState === "FETCHING") return productList;
+
+  dispatch(setFetchState("FETCHING"));
+  dispatch(setFetchError(null));
+
+  try {
+    const { data } = await apiClient.get("/products");
+    if (!Array.isArray(data.products) || typeof data.total !== "number") {
+      throw new Error("The products response has an invalid format.");
+    }
+
+    dispatch(setProductList(data.products));
+    dispatch(setTotal(data.total));
+    dispatch(setFetchState("FETCHED"));
+    return data.products;
+  } catch (error) {
+    const message = error.response?.data?.message || error.message || "Unable to load products.";
+    dispatch(setFetchError(message));
+    dispatch(setFetchState("ERROR"));
+    throw error;
+  }
 };
