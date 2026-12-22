@@ -28,7 +28,7 @@ function TopBar() {
 
           <div className="flex items-center gap-2">
             <FaEnvelope size={14} />
-            <span>a@example.com</span>
+            <span>wit@gmail.com</span>
           </div>
         </div>
 
