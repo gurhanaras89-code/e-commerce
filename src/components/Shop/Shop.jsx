@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import Footer from "../../layouts/Footer";
 import Header from "../../layouts/Header";
 import Logos from "../../layouts/Logos";
-import { fetchCategories } from "../../store/actions/productActions";
+import { fetchCategories, fetchProducts } from "../../store/actions/productActions";
 import { getCategoryPath, getCategoryTitle, getTopCategories } from "../../utils/categoryUtils";
+import ProductCard from "../ProductCard";
 import "./Shop.css";
 
 import shop1Image from "../../assets/images/shop1.png";
@@ -16,27 +18,32 @@ import shop5Image from "../../assets/images/shop5.png";
 
 const categoryImages = [shop1Image, shop2Image, shop3Image, shop4Image, shop5Image];
 
-const products = [
-  "shopA1.png",
-  "shopA2.png",
-  "shopA3.png",
-  "shopA4.png",
-  "shopA5.png",
-  "shopA6.png",
-  "shopA7.png",
-  "shopA8.png",
-  "shopA9.png",
-  "shopA10.png",
-  "shopA11.png",
-  "shopA12.png",
-];
-
 function Shop() {
   const dispatch = useDispatch();
-  const { categories, categoriesError, categoriesFetchState } = useSelector((state) => state.product);
+  const {
+    categories,
+    categoriesError,
+    categoriesFetchState,
+    productList,
+    total,
+    fetchState,
+    fetchError,
+  } = useSelector((state) => state.product);
   const topCategories = getTopCategories(categories);
 
   const retryCategories = () => dispatch(fetchCategories()).catch(() => {});
+
+  useEffect(() => {
+    dispatch(fetchProducts()).catch((error) => {
+      console.error("Failed to fetch products:", error);
+    });
+  }, [dispatch]);
+
+  const retryFetchProducts = () => {
+    dispatch(fetchProducts()).catch((error) => {
+      console.error("Failed to fetch products:", error);
+    });
+  };
 
   return (
     <>
@@ -93,7 +100,7 @@ function Shop() {
         <section className="shop-toolbar">
           <div className="shop-container toolbar-inner">
 
-            <p>Showing all 12 results</p>
+            <p>Showing {total} results</p>
 
             <div className="view-options">
               <span>Views:</span>
@@ -119,41 +126,24 @@ function Shop() {
 
         {/* PRODUCTS */}
         <section className="products-section">
-          <div className="shop-container product-grid">
-
-            {products.map((product, index) => (
-              <Link
-                to={`/product/${index + 1}`}
-                className="product-card"
-                key={product}
-              >
-                <div className="product-image">
-                  <img
-                    src={`/src/assets/images/${product}`}
-                    alt={`Product ${index + 1}`}
-                  />
-                </div>
-
-                <h3>Graphic Design</h3>
-
-                <p className="product-department">
-                  English Department
-                </p>
-
-                <div className="product-price">
-                  <span className="old-price">$16.48</span>
-                  <span className="new-price">$6.48</span>
-                </div>
-
-                <div className="product-colors">
-                  <span className="color blue"></span>
-                  <span className="color green"></span>
-                  <span className="color orange"></span>
-                  <span className="color dark"></span>
-                </div>
-              </Link>
-            ))}
-
+          <div className="shop-container product-grid" aria-busy={fetchState === "FETCHING"}>
+            {fetchState === "NOT_FETCHED" || fetchState === "FETCHING" ? (
+              <div className="product-status" role="status" aria-live="polite">
+                <span className="product-spinner" aria-hidden="true" />
+                <span>Loading products...</span>
+              </div>
+            ) : fetchState === "ERROR" ? (
+              <div className="product-status product-load-error" role="alert">
+                <p>{fetchError}</p>
+                <button className="filter-button" type="button" onClick={retryFetchProducts}>
+                  Try again
+                </button>
+              </div>
+            ) : productList.length ? (
+              productList.map((product) => <ProductCard key={product.id} product={product} />)
+            ) : (
+              <p className="product-status">No products found.</p>
+            )}
           </div>
         </section>
 
