@@ -297,6 +297,36 @@
   cursor: pointer;
 }
 
+.shop-actions .filter-input {
+  width: 160px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #737373;
+  font-size: 12px;
+}
+
+.category-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.shop-loading,
+.shop-error {
+  width: min(1045px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 24px 0;
+  color: #737373;
+  text-align: center;
+}
+
+.shop-error {
+  color: #b42318;
+}
+
 .filter-button {
   width: 78px;
   height: 40px;

@@ -13,7 +13,8 @@ function AppRouter() {
     <BrowserRouter>
       <Switch>
         <Route exact path="/" component={HomePage} />
-        <Route path="/shop" component={Shop} />
+        <Route exact path="/shop" component={Shop} />
+        <Route path="/shop/:gender/:categoryName/:categoryId" component={Shop} />
         <Route path="/product/:id" component={ProductDetail} />
         <Route path="/contact" component={ContactPage} />
         <Route path="/team" component={TeamPage} />
