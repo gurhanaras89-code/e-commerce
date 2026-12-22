@@ -56,15 +56,15 @@ export const fetchCategories = () => (dispatch, getState) => {
   return categoriesRequest;
 };
 
-export const fetchProducts = () => async (dispatch, getState) => {
+export const fetchProducts = (params) => async (dispatch, getState) => {
   const { productList, fetchState } = getState().product;
-  if (fetchState === "FETCHED" || fetchState === "FETCHING") return productList;
+  if (!params && (fetchState === "FETCHED" || fetchState === "FETCHING")) return productList;
 
   dispatch(setFetchState("FETCHING"));
   dispatch(setFetchError(null));
 
   try {
-    const { data } = await apiClient.get("/products");
+    const { data } = await apiClient.get("/products", { params });
     if (!Array.isArray(data.products) || typeof data.total !== "number") {
       throw new Error("The products response has an invalid format.");
     }
