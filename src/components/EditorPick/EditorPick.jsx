@@ -2,6 +2,7 @@ import men from "../../assets/images/men.png";
 import women from "../../assets/images/women.png";
 import kids from "../../assets/images/kids.png";
 import accessories from "../../assets/images/accessories.png";
+import ImageWithFallback from "../ImageWithFallback";
 
 function EditorPick() {
   return (
@@ -67,8 +68,9 @@ function EditorPick() {
               overflow: "hidden",
             }}
           >
-            <img
-              src={men}
+            <ImageWithFallback
+              source={men}
+              local
               alt="Men"
               style={{
                 width: "100%",
@@ -107,8 +109,9 @@ function EditorPick() {
               overflow: "hidden",
             }}
           >
-            <img
-              src={women}
+            <ImageWithFallback
+              source={women}
+              local
               alt="Women"
               style={{
                 width: "100%",
@@ -155,8 +158,9 @@ function EditorPick() {
                 overflow: "hidden",
               }}
             >
-              <img
-                src={accessories}
+              <ImageWithFallback
+                source={accessories}
+                local
                 alt="Accessories"
                 style={{
                   width: "100%",
@@ -195,8 +199,9 @@ function EditorPick() {
                 overflow: "hidden",
               }}
             >
-              <img
-                src={kids}
+              <ImageWithFallback
+                source={kids}
+                local
                 alt="Kids"
                 style={{
                   width: "100%",
