@@ -11,6 +11,31 @@
   ],
   "item": [
     {
+      "name": "Get categories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"categories request succeeds\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"response contains a category list\", function () {",
+              "  const body = pm.response.json();",
+              "  const categories = Array.isArray(body) ? body : body.categories;",
+              "  pm.expect(categories).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/categories"
+      }
+    },
+    {
       "name": "Get roles",
       "request": {
         "method": "GET",

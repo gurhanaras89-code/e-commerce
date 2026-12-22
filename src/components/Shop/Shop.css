@@ -91,6 +91,20 @@
   background: #ffffff;
 }
 
+.category-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  grid-column: 1 / -1;
+  color: #737373;
+  font-size: 13px;
+}
+
+.category-message button {
+  color: #23a6f0;
+  font-weight: 700;
+}
+
 .shop-categories .shop-container {
   width: min(1045px, calc(100% - 40px)) !important;
   max-width: 1045px !important;

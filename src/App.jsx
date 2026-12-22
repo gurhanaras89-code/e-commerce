@@ -6,10 +6,15 @@ import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import { verifyToken } from "./store/actions/clientActions";
+import { fetchCategories } from "./store/actions/productActions";
 
 function App() {
   const dispatch = useDispatch();
   const [authReady, setAuthReady] = useState(() => !localStorage.getItem("token"));
+
+  useEffect(() => {
+    dispatch(fetchCategories()).catch(() => {});
+  }, [dispatch]);
 
   useEffect(() => {
     if (authReady) return undefined;
