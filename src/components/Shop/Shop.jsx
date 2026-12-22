@@ -1,18 +1,20 @@
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
 import Footer from "../../layouts/Footer";
 import Header from "../../layouts/Header";
 import Logos from "../../layouts/Logos";
+import { fetchCategories } from "../../store/actions/productActions";
+import { getCategoryPath, getCategoryTitle, getTopCategories } from "../../utils/categoryUtils";
 import "./Shop.css";
 
+import shop1Image from "../../assets/images/shop1.png";
+import shop2Image from "../../assets/images/shop2.png";
+import shop3Image from "../../assets/images/shop3.png";
+import shop4Image from "../../assets/images/shop4.png";
+import shop5Image from "../../assets/images/shop5.png";
 
-const categories = [
-  { image: "/src/assets/images/shop1.png", title: "CLOTHS", items: "5 Items" },
-  { image: "/src/assets/images/shop2.png", title: "CLOTHS", items: "5 Items" },
-  { image: "/src/assets/images/shop3.png", title: "CLOTHS", items: "5 Items" },
-  { image: "/src/assets/images/shop4.png", title: "CLOTHS", items: "5 Items" },
-  { image: "/src/assets/images/shop5.png", title: "CLOTHS", items: "5 Items" },
-];
+const categoryImages = [shop1Image, shop2Image, shop3Image, shop4Image, shop5Image];
 
 const products = [
   "shopA1.png",
@@ -30,6 +32,12 @@ const products = [
 ];
 
 function Shop() {
+  const dispatch = useDispatch();
+  const { categories, categoriesError, categoriesFetchState } = useSelector((state) => state.product);
+  const topCategories = getTopCategories(categories);
+
+  const retryCategories = () => dispatch(fetchCategories()).catch(() => {});
+
   return (
     <>
       <Header />
@@ -52,16 +60,31 @@ function Shop() {
         <section className="shop-categories">
           <div className="shop-container category-grid">
 
-            {categories.map((category, index) => (
-              <div className="category-card" key={index}>
-                <img src={category.image} alt={category.title} />
-
-                <div className="category-overlay">
-                  <h3>{category.title}</h3>
-                  <span>{category.items}</span>
-                </div>
+            {categoriesFetchState === "FETCHING" && <p role="status">Loading categories...</p>}
+            {categoriesFetchState === "ERROR" && (
+              <div className="category-message" role="alert">
+                <span>{categoriesError}</span>
+                <button type="button" onClick={retryCategories}>Retry</button>
               </div>
-            ))}
+            )}
+            {categoriesFetchState === "FETCHED" && topCategories.length === 0 && (
+              <p className="category-message">No categories are available.</p>
+            )}
+            {categoriesFetchState === "FETCHED" && topCategories.map((category, index) => {
+              const path = getCategoryPath(category);
+              if (!path) return null;
+              const rating = category.rating_value ?? category.rating;
+
+              return (
+                <Link className="category-card" key={category.id} to={path}>
+                  <img src={category.img || categoryImages[index % categoryImages.length]} alt="" />
+                  <div className="category-overlay">
+                    <h3>{getCategoryTitle(category)}</h3>
+                    <span>{rating ?? ""}</span>
+                  </div>
+                </Link>
+              );
+            })}
 
           </div>
         </section>

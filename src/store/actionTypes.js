@@ -4,6 +4,8 @@ export const SET_THEME = "client/SET_THEME";
 export const SET_LANGUAGE = "client/SET_LANGUAGE";
 
 export const SET_CATEGORIES = "product/SET_CATEGORIES";
+export const SET_CATEGORIES_FETCH_STATE = "product/SET_CATEGORIES_FETCH_STATE";
+export const SET_CATEGORIES_ERROR = "product/SET_CATEGORIES_ERROR";
 export const SET_PRODUCT_LIST = "product/SET_PRODUCT_LIST";
 export const SET_TOTAL = "product/SET_TOTAL";
 export const SET_FETCH_STATE = "product/SET_FETCH_STATE";
