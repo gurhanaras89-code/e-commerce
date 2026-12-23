@@ -5,7 +5,7 @@ import {
   FaUser,
 } from "react-icons/fa";
 import { FaChevronDown } from "react-icons/fa6";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Gravatar from "react-gravatar";
 import { fetchCategories } from "../store/actions/productActions";
@@ -14,6 +14,7 @@ import "./Navbar.css";
 
 function Navbar() {
   const dispatch = useDispatch();
+  const location = useLocation();
   const user = useSelector((state) => state.client.user);
   const { categories, categoriesError, categoriesFetchState } = useSelector((state) => state.product);
   const categoryGroups = categories.reduce((groups, category) => {
@@ -68,7 +69,12 @@ function Navbar() {
                       {group.map((category) => {
                         const path = getCategoryPath(category);
                         return path ? (
-                          <Link to={path} key={category.id}>{getCategoryTitle(category)}</Link>
+                          <Link
+                            to={{ pathname: path, search: location.search }}
+                            key={category.id}
+                          >
+                            {getCategoryTitle(category)}
+                          </Link>
                         ) : null;
                       })}
                     </section>
