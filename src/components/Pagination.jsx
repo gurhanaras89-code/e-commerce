@@ -1,8 +1,14 @@
+import {
+  getCurrentProductPage,
+  getProductPageCount,
+  getProductPageOffset,
+} from "../utils/productPagination";
+
 function Pagination({ total, limit, offset, onPageChange }) {
-  const pageCount = Math.ceil(total / limit);
+  const pageCount = getProductPageCount(total, limit);
   if (pageCount <= 1) return null;
 
-  const currentPage = Math.floor(offset / limit) + 1;
+  const currentPage = getCurrentProductPage(offset, limit);
   const firstPage = Math.max(1, Math.min(currentPage - 2, pageCount - 4));
   const lastPage = Math.min(pageCount, firstPage + 4);
   const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, index) => firstPage + index);
@@ -16,7 +22,7 @@ function Pagination({ total, limit, offset, onPageChange }) {
         type="button"
         disabled={currentPage === 1}
         aria-label="Previous page"
-        onClick={() => onPageChange((currentPage - 2) * limit)}
+        onClick={() => onPageChange(getProductPageOffset(currentPage - 1, limit))}
       >
         Previous
       </button>
@@ -27,7 +33,7 @@ function Pagination({ total, limit, offset, onPageChange }) {
           className={page === currentPage ? "current" : ""}
           aria-current={page === currentPage ? "page" : undefined}
           aria-label={`Page ${page}`}
-          onClick={() => onPageChange((page - 1) * limit)}
+          onClick={() => onPageChange(getProductPageOffset(page, limit))}
         >
           {page}
         </button>
@@ -36,14 +42,14 @@ function Pagination({ total, limit, offset, onPageChange }) {
         type="button"
         disabled={currentPage === pageCount}
         aria-label="Next page"
-        onClick={() => onPageChange(currentPage * limit)}
+        onClick={() => onPageChange(getProductPageOffset(currentPage + 1, limit))}
       >
         Next
       </button>
       <button
         type="button"
         disabled={currentPage === pageCount}
-        onClick={() => onPageChange((pageCount - 1) * limit)}
+        onClick={() => onPageChange(getProductPageOffset(pageCount, limit))}
       >
         Last
       </button>
