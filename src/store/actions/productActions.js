@@ -12,6 +12,7 @@ import {
   SET_TOTAL,
 } from "../actionTypes";
 import apiClient from "../../services/apiClient";
+import { PRODUCTS_PER_PAGE } from "../../utils/productPagination";
 
 export const setCategories = (categories) => ({ type: SET_CATEGORIES, payload: categories });
 export const setCategoriesFetchState = (fetchState) => ({ type: SET_CATEGORIES_FETCH_STATE, payload: fetchState });
@@ -63,7 +64,9 @@ export const fetchCategories = () => (dispatch, getState) => {
 export const fetchProducts = (params = {}) => (dispatch, getState) => {
   const requestParams = {
     ...params,
-    limit: Number.isInteger(Number(params.limit)) && Number(params.limit) > 0 ? Number(params.limit) : 25,
+    limit: Number.isInteger(Number(params.limit)) && Number(params.limit) > 0
+      ? Math.min(Number(params.limit), PRODUCTS_PER_PAGE)
+      : PRODUCTS_PER_PAGE,
     offset: Number.isInteger(Number(params.offset)) && Number(params.offset) >= 0 ? Number(params.offset) : 0,
   };
   const requestKey = JSON.stringify(

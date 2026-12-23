@@ -8,6 +8,7 @@ import Header from "../../layouts/Header";
 import Logos from "../../layouts/Logos";
 import { fetchCategories, fetchProducts, setFilter } from "../../store/actions/productActions";
 import { getCategoryPath, getCategoryTitle, getTopCategories } from "../../utils/categoryUtils";
+import { getProductPagination, PRODUCTS_PER_PAGE } from "../../utils/productPagination";
 import ProductCard from "../ProductCard";
 import Pagination from "../Pagination";
 import { getImageUrl } from "../../utils/imageUrl";
@@ -30,10 +31,7 @@ const sortOptions = [
 
 function createProductParams(search, categoryId) {
   const searchParams = new URLSearchParams(search);
-  const params = {
-    limit: Number(searchParams.get("limit")) || 25,
-    offset: Number(searchParams.get("offset")) || 0,
-  };
+  const params = getProductPagination(search);
 
   if (categoryId) params.category = categoryId;
   const filter = searchParams.get("filter");
@@ -63,14 +61,13 @@ function Shop() {
     categoriesFetchState,
     productList,
     total,
-    limit,
-    offset,
     filter,
     fetchState,
     fetchError,
   } = useSelector((state) => state.product);
   const topCategories = getTopCategories(categories);
   const sort = new URLSearchParams(location.search).get("sort") || "price:asc";
+  const { offset } = getProductPagination(location.search);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -104,7 +101,7 @@ function Shop() {
     const current = Object.fromEntries(new URLSearchParams(location.search));
     const search = createSearchString({
       ...current,
-      limit: current.limit || String(limit),
+      limit: String(PRODUCTS_PER_PAGE),
       offset: nextOffset ? String(nextOffset) : "",
     });
     history.push({
