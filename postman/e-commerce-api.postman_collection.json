@@ -130,7 +130,7 @@
       "name": "Get products with combined filters",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/products?category=2&filter=siyah&sort=price:desc"
+        "url": "{{baseUrl}}/products?category=2&filter=siyah&sort=price:desc&limit=25&offset=0"
       },
       "event": [
         {
@@ -146,6 +146,86 @@
               "  pm.expect(products.every((product) => `${product.name} ${product.description}`.toLowerCase().includes('siyah'))).to.eql(true);",
               "  const prices = products.map((product) => product.price);",
               "  pm.expect(prices).to.deep.equal([...prices].sort((a, b) => b - a));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get products page 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?limit=25&offset=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Page 1 request succeeds', function () { pm.response.to.have.status(200); });",
+              "pm.test('Page 1 contains the expected products and total', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.total).to.be.a('number');",
+              "  pm.expect(body.products).to.be.an('array');",
+              "  pm.expect(body.products.length).to.eql(Math.min(25, body.total));",
+              "  pm.collectionVariables.set('productsPage1Ids', JSON.stringify(body.products.map((product) => product.id)));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get products page 2",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?limit=25&offset=25"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Page 2 request succeeds', function () { pm.response.to.have.status(200); });",
+              "pm.test('Page 2 contains the expected products and total', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.total).to.be.a('number');",
+              "  pm.expect(body.products).to.be.an('array');",
+              "  pm.expect(body.products.length).to.eql(Math.min(25, Math.max(0, body.total - 25)));",
+              "  const previousIds = JSON.parse(pm.collectionVariables.get('productsPage1Ids') || '[]');",
+              "  const ids = body.products.map((product) => product.id);",
+              "  pm.expect(ids.some((id) => previousIds.includes(id))).to.eql(false);",
+              "  pm.collectionVariables.set('productsPage2Ids', JSON.stringify([...previousIds, ...ids]));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get products page 3",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?limit=25&offset=50"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Page 3 request succeeds', function () { pm.response.to.have.status(200); });",
+              "pm.test('Page 3 contains the expected products and total', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.total).to.be.a('number');",
+              "  pm.expect(body.products).to.be.an('array');",
+              "  pm.expect(body.products.length).to.eql(Math.min(25, Math.max(0, body.total - 50)));",
+              "  const previousIds = JSON.parse(pm.collectionVariables.get('productsPage2Ids') || '[]');",
+              "  const ids = body.products.map((product) => product.id);",
+              "  pm.expect(ids.some((id) => previousIds.includes(id))).to.eql(false);",
               "});"
             ]
           }
