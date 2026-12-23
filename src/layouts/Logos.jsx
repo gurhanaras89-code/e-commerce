@@ -1,13 +1,18 @@
-import React from 'react';
+import awsIcon from "../assets/icons/aws.png";
+import hooliIcon from "../assets/icons/hooli.png";
+import lyftIcon from "../assets/icons/lyft.png";
+import robinhoodIcon from "../assets/icons/sapka.png";
+import redditIcon from "../assets/icons/uzaylı.png";
+import stripeIcon from "../assets/icons/stripe.png";
 
 const LogoCloud = () => {
   const logos = [
-    { name: 'Hooli', src: '/src/assets/icons/hooli.png' },
-    { name: 'Lyft', src: '/src/assets/icons/lyft.png' },
-    { name: 'Robinhood', src: '/src/assets/icons/sapka.png' },
-    { name: 'Stripe', src: '/src/assets/icons/stripe.png' },
-    { name: 'AWS', src: '/src/assets/icons/aws.png' },
-    { name: 'Reddit', src: '/src/assets/icons/uzaylı.png' },
+    { name: 'Hooli', src: hooliIcon },
+    { name: 'Lyft', src: lyftIcon },
+    { name: 'Robinhood', src: robinhoodIcon },
+    { name: 'Stripe', src: stripeIcon },
+    { name: 'AWS', src: awsIcon },
+    { name: 'Reddit', src: redditIcon },
   ];
 
   return (
