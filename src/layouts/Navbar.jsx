@@ -89,7 +89,7 @@ function Navbar() {
           </li>
 
           <li className="cursor-pointer hover:text-[#252B42]">
-            Blog
+            <Link to="/blog">Blog</Link>
           </li>
 
           <li className="cursor-pointer hover:text-[#252B42]">
