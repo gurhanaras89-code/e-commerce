@@ -1,12 +1,13 @@
 import {
   FaFacebookF,
   FaInstagram,
-  FaTwitter,
   FaYoutube,
   FaPhoneAlt,
   FaEnvelope,
   FaUser,
 } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
+import { Link } from "react-router-dom";
 
 function TopBar() {
   return (
@@ -41,15 +42,23 @@ function TopBar() {
         <div className="flex items-center gap-4">
           <span className="font-semibold">Follow Us :</span>
 
-          <FaInstagram className="cursor-pointer" />
-          <FaYoutube className="cursor-pointer" />
-          <FaFacebookF className="cursor-pointer" />
-          <FaTwitter className="cursor-pointer" />
+          <a href="https://www.instagram.com/github/" target="_blank" rel="noopener noreferrer" aria-label="GitHub on Instagram" title="Instagram">
+            <FaInstagram className="cursor-pointer" />
+          </a>
+          <a href="https://www.youtube.com/@GitHub" target="_blank" rel="noopener noreferrer" aria-label="GitHub on YouTube" title="YouTube">
+            <FaYoutube className="cursor-pointer" />
+          </a>
+          <a href="https://www.facebook.com/GitHub/" target="_blank" rel="noopener noreferrer" aria-label="GitHub on Facebook" title="Facebook">
+            <FaFacebookF className="cursor-pointer" />
+          </a>
+          <a href="https://x.com/github" target="_blank" rel="noopener noreferrer" aria-label="GitHub on X" title="X">
+            <FaXTwitter className="cursor-pointer" />
+          </a>
 
-          <div className="flex items-center gap-2 ml-2 cursor-pointer font-semibold">
+          <Link to="/login" className="flex items-center gap-2 ml-2 cursor-pointer font-semibold text-inherit no-underline">
             <FaUser />
-            <span className="cursor-pointer">Login / Register</span>
-          </div>
+            <span>Login / Register</span>
+          </Link>
         </div>
 
       </div>
