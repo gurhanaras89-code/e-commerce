@@ -9,6 +9,7 @@ import Logos from "../../layouts/Logos";
 import { fetchCategories, fetchProducts, setFilter } from "../../store/actions/productActions";
 import { getCategoryPath, getCategoryTitle, getTopCategories } from "../../utils/categoryUtils";
 import ProductCard from "../ProductCard";
+import Pagination from "../Pagination";
 import { getImageUrl } from "../../utils/imageUrl";
 import "./Shop.css";
 
@@ -29,7 +30,10 @@ const sortOptions = [
 
 function createProductParams(search, categoryId) {
   const searchParams = new URLSearchParams(search);
-  const params = {};
+  const params = {
+    limit: Number(searchParams.get("limit")) || 25,
+    offset: Number(searchParams.get("offset")) || 0,
+  };
 
   if (categoryId) params.category = categoryId;
   const filter = searchParams.get("filter");
@@ -42,7 +46,7 @@ function createProductParams(search, categoryId) {
 
 function createSearchString(values) {
   const searchParams = new URLSearchParams();
-  ["filter", "sort"].forEach((key) => {
+  ["filter", "sort", "limit", "offset"].forEach((key) => {
     if (values[key]) searchParams.set(key, values[key]);
   });
   return searchParams.toString();
@@ -59,6 +63,8 @@ function Shop() {
     categoriesFetchState,
     productList,
     total,
+    limit,
+    offset,
     filter,
     fetchState,
     fetchError,
@@ -85,9 +91,23 @@ function Shop() {
     const current = Object.fromEntries(new URLSearchParams(location.search));
     if (value) current[key] = value;
     else delete current[key];
+    if (key === "filter" || key === "sort") delete current.offset;
 
     const search = createSearchString(current);
     history.replace({
+      pathname: location.pathname,
+      search: search ? `?${search}` : "",
+    });
+  };
+
+  const changePage = (nextOffset) => {
+    const current = Object.fromEntries(new URLSearchParams(location.search));
+    const search = createSearchString({
+      ...current,
+      limit: current.limit || String(limit),
+      offset: nextOffset ? String(nextOffset) : "",
+    });
+    history.push({
       pathname: location.pathname,
       search: search ? `?${search}` : "",
     });
@@ -133,7 +153,10 @@ function Shop() {
                   key={category.id}
                   to={{
                     pathname: path,
-                    search: createSearchString(Object.fromEntries(new URLSearchParams(location.search))),
+                    search: createSearchString({
+                      ...Object.fromEntries(new URLSearchParams(location.search)),
+                      offset: "",
+                    }),
                   }}
                 >
                   <ImageWithFallback
@@ -209,15 +232,11 @@ function Shop() {
           </div>
         </section>
 
-        <section className="pagination-section">
-          <div className="pagination">
-            <button disabled>First</button>
-            <button>1</button>
-            <button className="current">2</button>
-            <button>3</button>
-            <button>Next</button>
-          </div>
-        </section>
+        {fetchState === "FETCHED" && total > limit && (
+          <section className="pagination-section">
+            <Pagination total={total} limit={limit} offset={offset} onPageChange={changePage} />
+          </section>
+        )}
       </main>
       <Logos />
       <Footer />

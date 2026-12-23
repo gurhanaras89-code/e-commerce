@@ -3,6 +3,7 @@ import {
   SET_CATEGORIES_ERROR,
   SET_CATEGORIES_FETCH_STATE,
   SET_FETCH_ERROR,
+  SET_FETCH_REQUEST_ID,
   SET_FETCH_STATE,
   SET_FILTER,
   SET_LIMIT,
@@ -19,11 +20,14 @@ export const setProductList = (productList) => ({ type: SET_PRODUCT_LIST, payloa
 export const setTotal = (total) => ({ type: SET_TOTAL, payload: total });
 export const setFetchState = (fetchState) => ({ type: SET_FETCH_STATE, payload: fetchState });
 export const setFetchError = (error) => ({ type: SET_FETCH_ERROR, payload: error });
+export const setFetchRequestId = (requestId) => ({ type: SET_FETCH_REQUEST_ID, payload: requestId });
 export const setLimit = (limit) => ({ type: SET_LIMIT, payload: limit });
 export const setOffset = (offset) => ({ type: SET_OFFSET, payload: offset });
 export const setFilter = (filter) => ({ type: SET_FILTER, payload: filter });
 
 let categoriesRequest = null;
+let nextProductsRequestId = 0;
+const productsRequests = new Map();
 
 export const fetchCategories = () => (dispatch, getState) => {
   const { categories, categoriesFetchState } = getState().product;
@@ -56,27 +60,56 @@ export const fetchCategories = () => (dispatch, getState) => {
   return categoriesRequest;
 };
 
-export const fetchProducts = (params) => async (dispatch, getState) => {
-  const { productList, fetchState } = getState().product;
-  if (!params && (fetchState === "FETCHED" || fetchState === "FETCHING")) return productList;
+export const fetchProducts = (params = {}) => (dispatch, getState) => {
+  const requestParams = {
+    ...params,
+    limit: Number.isInteger(Number(params.limit)) && Number(params.limit) > 0 ? Number(params.limit) : 25,
+    offset: Number.isInteger(Number(params.offset)) && Number(params.offset) >= 0 ? Number(params.offset) : 0,
+  };
+  const requestKey = JSON.stringify(
+    Object.fromEntries(Object.entries(requestParams).sort(([left], [right]) => left.localeCompare(right))),
+  );
+  const inFlightRequest = productsRequests.get(requestKey);
+  if (inFlightRequest && getState().product.fetchRequestId === inFlightRequest.requestId) {
+    return inFlightRequest.promise;
+  }
+
+  const requestId = ++nextProductsRequestId;
+  dispatch(setFetchRequestId(requestId));
+  dispatch(setLimit(requestParams.limit));
+  dispatch(setOffset(requestParams.offset));
 
   dispatch(setFetchState("FETCHING"));
   dispatch(setFetchError(null));
 
-  try {
-    const { data } = await apiClient.get("/products", { params });
-    if (!Array.isArray(data.products) || typeof data.total !== "number") {
-      throw new Error("The products response has an invalid format.");
-    }
+  const request = {
+    requestId,
+    promise: apiClient.get("/products", { params: requestParams })
+      .then(({ data }) => {
+        if (!Array.isArray(data.products) || typeof data.total !== "number") {
+          throw new Error("The products response has an invalid format.");
+        }
 
-    dispatch(setProductList(data.products));
-    dispatch(setTotal(data.total));
-    dispatch(setFetchState("FETCHED"));
-    return data.products;
-  } catch (error) {
-    const message = error.response?.data?.message || error.message || "Unable to load products.";
-    dispatch(setFetchError(message));
-    dispatch(setFetchState("ERROR"));
-    throw error;
-  }
+        if (getState().product.fetchRequestId === requestId) {
+          dispatch(setProductList(data.products));
+          dispatch(setTotal(data.total));
+          dispatch(setFetchState("FETCHED"));
+        }
+        return data.products;
+      })
+      .catch((error) => {
+        if (getState().product.fetchRequestId === requestId) {
+          const message = error.response?.data?.message || error.message || "Unable to load products.";
+          dispatch(setFetchError(message));
+          dispatch(setFetchState("ERROR"));
+        }
+        throw error;
+      })
+      .finally(() => {
+        if (productsRequests.get(requestKey) === request) productsRequests.delete(requestKey);
+      }),
+  };
+
+  productsRequests.set(requestKey, request);
+  return request.promise;
 };
