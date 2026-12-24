@@ -123,7 +123,7 @@ function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-3 whitespace-nowrap">
-              <Link to="/login" className="flex items-center gap-2 cursor-pointer"><FaUser size={15} /><span className="text-[14px] font-semibold">Login</span></Link>
+              <Link to={{ pathname: "/login", state: { from: location } }} className="flex items-center gap-2 cursor-pointer"><FaUser size={15} /><span className="text-[14px] font-semibold">Login</span></Link>
               <Link to="/signup" className="text-[14px] font-semibold">Register</Link>
             </div>
           )}

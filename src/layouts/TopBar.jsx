@@ -7,9 +7,22 @@ import {
   FaUser,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
-import { Link } from "react-router-dom";
+import { Link, useHistory, useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../store/actions/clientActions";
 
 function TopBar() {
+  const dispatch = useDispatch();
+  const history = useHistory();
+  const location = useLocation();
+  const user = useSelector((state) => state.client.user);
+  const userLabel = user.name || user.email;
+
+  const handleLogout = () => {
+    dispatch(logout());
+    history.replace("/");
+  };
+
   return (
     <div className="bg-[#252B42] text-white">
       <div
@@ -55,13 +68,30 @@ function TopBar() {
             <FaXTwitter className="cursor-pointer" />
           </a>
 
-          <Link to="/login" className="flex items-center gap-2 ml-2 cursor-pointer font-semibold text-inherit no-underline">
-            <FaUser />
-            <span>Login</span>
-          </Link>
-          <Link to="/signup" className="font-semibold text-inherit no-underline">
-            <span>Register</span>
-          </Link>
+          {user.email ? (
+            <div className="ml-2 flex items-center gap-3">
+              <span className="flex items-center gap-2 font-semibold" title={user.email}>
+                <FaUser aria-hidden="true" />
+                <span>{userLabel}</span>
+              </span>
+              <button type="button" onClick={handleLogout} className="font-semibold text-inherit underline underline-offset-2">
+                Logout
+              </button>
+            </div>
+          ) : (
+            <>
+              <Link
+                to={{ pathname: "/login", state: { from: location } }}
+                className="ml-2 flex items-center gap-2 cursor-pointer font-semibold text-inherit no-underline"
+              >
+                <FaUser />
+                <span>Login</span>
+              </Link>
+              <Link to="/signup" className="font-semibold text-inherit no-underline">
+                <span>Register</span>
+              </Link>
+            </>
+          )}
         </div>
 
       </div>
