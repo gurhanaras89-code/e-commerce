@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   FaSearch,
   FaShoppingCart,
@@ -16,6 +17,8 @@ function Navbar() {
   const dispatch = useDispatch();
   const location = useLocation();
   const user = useSelector((state) => state.client.user);
+  const avatarUrl = user.image || user.image_url || user.avatar || user.avatar_url || user.picture || user.profile_picture || user.profilePicture;
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const { categories, categoriesError, categoriesFetchState } = useSelector((state) => state.product);
   const categoryGroups = categories.reduce((groups, category) => {
     const gender = getCategoryGender(category);
@@ -26,6 +29,10 @@ function Navbar() {
   }, {});
 
   const retryCategories = () => dispatch(fetchCategories()).catch(() => {});
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [avatarUrl]);
 
   return (
     <nav className="bg-white">
@@ -107,10 +114,19 @@ function Navbar() {
           {/* LOGIN / REGISTER */}
           {user.email ? (
             <div className="flex items-center gap-2" title={user.email}>
-              <Gravatar email={user.email} size={26} default="mp" className="rounded-full" />
+              {avatarUrl && !avatarFailed ? (
+                <img src={avatarUrl} alt="" className="h-[26px] w-[26px] rounded-full object-cover" onError={() => setAvatarFailed(true)} />
+              ) : (
+                <Gravatar email={user.email} size={26} default="mp" className="rounded-full" />
+              )}
               <span className="text-[14px] font-semibold whitespace-nowrap">{user.email}</span>
             </div>
-          ) : <Link to="/login" className="flex items-center gap-2 cursor-pointer"><FaUser size={15} /><span className="text-[14px] font-semibold whitespace-nowrap">Login / Register</span></Link>}
+          ) : (
+            <div className="flex items-center gap-3 whitespace-nowrap">
+              <Link to="/login" className="flex items-center gap-2 cursor-pointer"><FaUser size={15} /><span className="text-[14px] font-semibold">Login</span></Link>
+              <Link to="/signup" className="text-[14px] font-semibold">Register</Link>
+            </div>
+          )}
 
           {/* SEARCH */}
           <FaSearch

@@ -57,7 +57,10 @@ function TopBar() {
 
           <Link to="/login" className="flex items-center gap-2 ml-2 cursor-pointer font-semibold text-inherit no-underline">
             <FaUser />
-            <span>Login / Register</span>
+            <span>Login</span>
+          </Link>
+          <Link to="/signup" className="font-semibold text-inherit no-underline">
+            <span>Register</span>
           </Link>
         </div>
 
