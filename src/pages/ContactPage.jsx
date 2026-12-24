@@ -1,5 +1,4 @@
 import Header from "../layouts/Header";
-import Logos from "../layouts/Logos";
 import Footer from "../layouts/Footer";
 import "./ContactPage.css";
 import {
@@ -58,7 +57,7 @@ function ContactPage() {
 
       </main>
 
-    
+      <Footer />
     </>
   );
 }
