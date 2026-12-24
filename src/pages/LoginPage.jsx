@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
-import { Link, useHistory } from "react-router-dom";
+import { Link, useHistory, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { login } from "../store/actions/clientActions";
 import Header from "../layouts/Header";
@@ -11,14 +11,18 @@ import "./LoginPage.css";
 function LoginPage() {
   const dispatch = useDispatch();
   const history = useHistory();
+  const location = useLocation();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
 
   async function submit(values) {
     try {
       await dispatch(login({ credentials: { email: values.email, password: values.password }, rememberMe: values.rememberMe }));
       toast.success("Giriş başarılı.");
-      if (history.length > 1) history.goBack();
-      else history.push("/");
+      const from = location.state?.from;
+      const redirectTo = from && typeof from.pathname === "string" && from.pathname.startsWith("/") && !from.pathname.startsWith("//")
+        ? from
+        : "/";
+      history.replace(redirectTo);
     } catch (error) {
       toast.error(error.response?.data?.message || error.response?.data?.error || "E-posta veya şifre hatalı.");
     }

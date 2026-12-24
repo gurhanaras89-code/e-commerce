@@ -6,6 +6,12 @@ export const setRoles = (roles) => ({ type: SET_ROLES, payload: roles });
 export const setTheme = (theme) => ({ type: SET_THEME, payload: theme });
 export const setLanguage = (language) => ({ type: SET_LANGUAGE, payload: language });
 
+export const logout = () => (dispatch) => {
+  localStorage.removeItem("token");
+  clearAuthorizationToken();
+  dispatch(setUser({}));
+};
+
 let rolesRequest = null;
 
 const getResponseToken = (data) => data?.token || data?.data?.token;
@@ -44,6 +50,7 @@ export const verifyToken = () => async (dispatch) => {
   const token = localStorage.getItem("token");
   if (!token) {
     clearAuthorizationToken();
+    dispatch(setUser({}));
     return null;
   }
 
