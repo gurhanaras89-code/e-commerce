@@ -1,10 +1,11 @@
 import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
-import { useHistory } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 import { toast } from "react-toastify";
 import { login } from "../store/actions/clientActions";
 import Header from "../layouts/Header";
 import Footer from "../layouts/Footer";
+import "./AuthPages.css";
 import "./LoginPage.css";
 
 function LoginPage() {
@@ -16,7 +17,7 @@ function LoginPage() {
     try {
       await dispatch(login({ credentials: { email: values.email, password: values.password }, rememberMe: values.rememberMe }));
       toast.success("Giriş başarılı.");
-      if (history.length > 2) history.goBack();
+      if (history.length > 1) history.goBack();
       else history.push("/");
     } catch (error) {
       toast.error(error.response?.data?.message || error.response?.data?.error || "E-posta veya şifre hatalı.");
@@ -51,6 +52,9 @@ function LoginPage() {
               {isSubmitting ? "GİRİŞ YAPILIYOR" : "GİRİŞ YAP"}
             </button>
           </form>
+          <p className="login-auth-switch">
+            Hesabın yok mu? <Link to="/signup">Kayıt ol</Link>
+          </p>
         </section>
       </main>
       <Footer />

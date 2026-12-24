@@ -1,0 +1,6 @@
+.signup-layout{display:flex;flex-direction:column;min-height:100vh}
+.signup-layout .signup-page{flex:1;min-height:0}
+.login-auth-switch,.signup-auth-switch{color:#737373;font-size:14px;margin:22px 0 0;text-align:center}
+.login-auth-switch a,.signup-auth-switch a{color:#23a6f0;font-weight:700;text-decoration:none}
+.login-auth-switch a:hover,.signup-auth-switch a:hover{text-decoration:underline}
+.signup-success{background:#effaf3;color:#197a3d;font-size:14px;margin-bottom:20px;padding:12px}
