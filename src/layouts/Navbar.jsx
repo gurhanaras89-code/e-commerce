@@ -10,6 +10,11 @@ import { Link, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Gravatar from "react-gravatar";
 import { fetchCategories } from "../store/actions/productActions";
+import {
+  decrementCartItem,
+  incrementCartItem,
+  removeCartItem,
+} from "../store/actions/shoppingCartActions";
 import { getCategoryGender, getCategoryPath, getCategoryTitle } from "../utils/categoryUtils";
 import "./Navbar.css";
 
@@ -17,9 +22,15 @@ function Navbar() {
   const dispatch = useDispatch();
   const location = useLocation();
   const user = useSelector((state) => state.client.user);
+  const cart = useSelector((state) => state.shoppingCart.cart);
   const avatarUrl = user.image || user.image_url || user.avatar || user.avatar_url || user.picture || user.profile_picture || user.profilePicture;
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const { categories, categoriesError, categoriesFetchState } = useSelector((state) => state.product);
+  const cartCount = cart.reduce((total, item) => total + (Number(item.quantity) || 1), 0);
+  const cartSubtotal = cart.reduce((total, item) => (
+    total + (Number(item.price) || 0) * (Number(item.quantity) || 1)
+  ), 0);
   const categoryGroups = categories.reduce((groups, category) => {
     const gender = getCategoryGender(category);
     if (!gender) return groups;
@@ -29,6 +40,9 @@ function Navbar() {
   }, {});
 
   const retryCategories = () => dispatch(fetchCategories()).catch(() => {});
+  const changeCartQuantity = (item, direction) => {
+    dispatch(direction > 0 ? incrementCartItem(item.id) : decrementCartItem(item.id));
+  };
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -135,9 +149,56 @@ function Navbar() {
           />
 
           {/* CART */}
-          <div className="flex items-center gap-1 cursor-pointer">
-            <FaShoppingCart size={17} />
-            <span className="text-[12px]">1</span>
+          <div className="navbar-cart">
+            <button
+              aria-controls="navbar-cart-dropdown"
+              aria-expanded={cartOpen}
+              aria-label={`Shopping cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+              className="navbar-cart-toggle"
+              onClick={() => setCartOpen((isOpen) => !isOpen)}
+              type="button"
+            >
+              <FaShoppingCart size={17} />
+              <span className="text-[12px]">{cartCount}</span>
+            </button>
+            {cartOpen && (
+              <section className="navbar-cart-dropdown" id="navbar-cart-dropdown" aria-label="Shopping cart">
+                <h2>Shopping Cart</h2>
+                {cart.length === 0 ? (
+                  <p className="navbar-cart-empty">Your cart is empty.</p>
+                ) : (
+                  <>
+                    <ul className="navbar-cart-items">
+                      {cart.map((item) => (
+                        <li className="navbar-cart-item" key={item.id}>
+                          <div>
+                            <p>{item.name}</p>
+                            <span>${(Number(item.price) || 0).toFixed(2)} each</span>
+                            <div className="navbar-cart-quantity">
+                              <button type="button" aria-label={`Decrease ${item.name} quantity`} onClick={() => changeCartQuantity(item, -1)}>−</button>
+                              <span>{Number(item.quantity) || 1}</span>
+                              <button type="button" aria-label={`Increase ${item.name} quantity`} onClick={() => changeCartQuantity(item, 1)}>+</button>
+                            </div>
+                          </div>
+                          <button
+                            className="navbar-cart-remove"
+                            type="button"
+                            aria-label={`Remove ${item.name} from cart`}
+                            onClick={() => dispatch(removeCartItem(item.id))}
+                          >
+                            Remove
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="navbar-cart-subtotal">
+                      <span>Subtotal</span>
+                      <strong>${cartSubtotal.toFixed(2)}</strong>
+                    </p>
+                  </>
+                )}
+              </section>
+            )}
           </div>
 
           {/* FAVORITES */}
