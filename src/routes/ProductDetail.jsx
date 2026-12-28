@@ -138,7 +138,6 @@ function ProductDetail({ match }) {
                   </div>
                 </div>
               </div>
-<<<<<<< Updated upstream
             </section>
           </>
         ) : (
@@ -146,122 +145,6 @@ function ProductDetail({ match }) {
             <p>Product not found.</p>
           </section>
         )}
-=======
-
-            </div>
-
-            {/* RIGHT - INFO */}
-            <div className="product-info">
-
-              <h1>Graphic Design</h1>
-
-              <div className="product-rating">
-                <span>★★★★★</span>
-                <span>10 Reviews</span>
-              </div>
-
-              <h2>$6.48</h2>
-
-              <p className="availability">
-                Availability:
-                <strong> In Stock</strong>
-              </p>
-
-              <p className="product-description">
-                Met minim Mollie non desert Alamo est sit cliquey dolor
-                do met sent. RELIT official consequent door ENIM RELIT
-                Mollie. Excitation venial consequent sent nostrum met.
-              </p>
-
-              <hr />
-
-              {/* COLORS */}
-              <div className="detail-colors">
-                <span className="detail-color blue"></span>
-                <span className="detail-color green"></span>
-                <span className="detail-color orange"></span>
-                <span className="detail-color dark"></span>
-              </div>
-
-              {/* BUTTONS */}
-              <div className="product-actions">
-                <button className="select-options">
-                  Select Options
-                </button>
-
-                <button className="icon-button">
-                  ♡
-                </button>
-
-                <button className="icon-button">
-                  🛒
-                </button>
-
-                <button className="icon-button">
-                  👁
-                </button>
-              </div>
-
-            </div>
-
-          </div>
-        </section>
-
-        {/* TABS */}
-        <section className="product-tabs">
-          <div className="product-container">
-
-            <div className="tabs">
-              <span>Description</span>
-              <span>Additional Information</span>
-              <span>Reviews <b>(0)</b></span>
-            </div>
-
-            <div className="product-description-content">
-
-              <div className="description-image">
-                <img
-                  src={image}
-                  alt=""
-                />
-              </div>
-
-              <div className="description-text">
-                <h2>the quick fox jumps over</h2>
-
-                <p>
-                  Met minim Mollie non desert Alamo est sit cliquey
-                  dolor do met sent. RELIT official consequent door
-                  ENIM RELIT Mollie.
-                </p>
-
-                <p>
-                  Met minim Mollie non desert Alamo est sit cliquey
-                  dolor do met sent. RELIT official consequent door
-                  ENIM RELIT Mollie.
-                </p>
-              </div>
-
-              <div className="description-list">
-                <h2>the quick fox jumps over</h2>
-
-                <p>› the quick fox jumps over the lazy dog</p>
-                <p>› the quick fox jumps over the lazy dog</p>
-                
-                
-
-                <h2>the quick fox jumps over</h2>
-
-                <p>› the quick fox jumps over the lazy dog</p>
-                <p>› the quick fox jumps over the lazy dog</p>
-              </div>
-
-            </div>
-
-          </div>
-        </section>
-
->>>>>>> Stashed changes
       </main>
       <Logos />
       <Footer />
