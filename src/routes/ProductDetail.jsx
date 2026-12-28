@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useHistory } from "react-router-dom";
 import fallbackImage from "../assets/images/shopA1.png";
 import { fetchProduct } from "../store/actions/productActions";
+import { addToCart } from "../store/actions/shoppingCartActions";
 import { getImageUrl } from "../utils/imageUrl";
 import Header from "../layouts/Header";
 import Logos from "../layouts/Logos";
@@ -31,6 +32,7 @@ function ProductDetail({ match }) {
   const price = Number(productDetail?.price);
   const rating = Number(productDetail?.rating);
   const stock = Number(productDetail?.stock);
+  const addProductToCart = () => dispatch(addToCart(productDetail));
 
   return (
     <>
@@ -111,6 +113,14 @@ function ProductDetail({ match }) {
                   <p className="product-description">
                     {productDetail.description || "No description is available for this product."}
                   </p>
+                  <button
+                    className="product-add-to-cart"
+                    type="button"
+                    disabled={Number.isFinite(stock) && stock <= 0}
+                    onClick={addProductToCart}
+                  >
+                    {Number.isFinite(stock) && stock <= 0 ? "Out of stock" : "Add to Cart"}
+                  </button>
                 </div>
               </div>
             </section>
