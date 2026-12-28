@@ -15,6 +15,7 @@ function AppRouter() {
       <Switch>
         <Route exact path="/" component={HomePage} />
         <Route exact path="/shop" component={Shop} />
+        <Route exact path="/shop/:gender/:categoryName/:categoryId/:productNameSlug/:productId" component={ProductDetail} />
         <Route path="/shop/:gender/:categoryName/:categoryId" component={Shop} />
         <Route path="/product/:id" component={ProductDetail} />
         <Route path="/contact" component={ContactPage} />

@@ -7,6 +7,10 @@
     {
       "key": "baseUrl",
       "value": "https://workintech-fe-ecommerce.onrender.com"
+    },
+    {
+      "key": "productId",
+      "value": "2"
     }
   ],
   "item": [
@@ -171,6 +175,7 @@
               "  pm.expect(body.products).to.be.an('array');",
               "  pm.expect(body.products.length).to.eql(Math.min(25, body.total));",
               "  pm.collectionVariables.set('productsPage1Ids', JSON.stringify(body.products.map((product) => product.id)));",
+              "  if (body.products.length) pm.collectionVariables.set('productId', body.products[0].id);",
               "});"
             ]
           }
@@ -228,6 +233,38 @@
               "  pm.expect(ids.some((id) => previousIds.includes(id))).to.eql(false);",
               "});"
             ]
+          }
+        },
+        {
+          "name": "Get product detail",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Product detail request succeeds', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response contains the requested product and detail fields', function () {",
+                  "  const product = pm.response.json();",
+                  "  pm.expect(String(product.id)).to.eql(String(pm.collectionVariables.get('productId')));",
+                  "  pm.expect(product.name).to.be.a('string').and.not.empty;",
+                  "  pm.expect(product.description).to.be.a('string');",
+                  "  ['price', 'stock', 'category_id', 'rating', 'sell_count'].forEach((field) => {",
+                  "    pm.expect(product[field], field).to.be.a('number');",
+                  "  });",
+                  "  pm.expect(product.images).to.be.an('array');",
+                  "  product.images.forEach((image) => {",
+                  "    pm.expect(image.url).to.be.a('string').and.not.empty;",
+                  "    pm.expect(image.index).to.be.a('number');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{productId}}"
           }
         }
       ]

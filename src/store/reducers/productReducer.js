@@ -2,6 +2,10 @@ import {
   SET_CATEGORIES,
   SET_CATEGORIES_ERROR,
   SET_CATEGORIES_FETCH_STATE,
+  SET_PRODUCT_DETAIL,
+  SET_PRODUCT_DETAIL_ERROR,
+  SET_PRODUCT_DETAIL_FETCH_STATE,
+  SET_PRODUCT_DETAIL_REQUEST_ID,
   SET_FETCH_ERROR,
   SET_FETCH_REQUEST_ID,
   SET_FETCH_STATE,
@@ -10,13 +14,17 @@ import {
   SET_OFFSET,
   SET_PRODUCT_LIST,
   SET_TOTAL,
-} from "../actionTypes";
+} from "../actionTypes.js";
 
 const initialState = {
   categories: [],
   categoriesFetchState: "NOT_FETCHED",
   categoriesError: null,
   productList: [],
+  productDetail: null,
+  productDetailFetchState: "NOT_FETCHED",
+  productDetailError: null,
+  productDetailRequestId: 0,
   total: 0,
   limit: 25,
   offset: 0,
@@ -32,6 +40,10 @@ export default function productReducer(state = initialState, action) {
     case SET_CATEGORIES_FETCH_STATE: return { ...state, categoriesFetchState: action.payload };
     case SET_CATEGORIES_ERROR: return { ...state, categoriesError: action.payload };
     case SET_PRODUCT_LIST: return { ...state, productList: action.payload };
+    case SET_PRODUCT_DETAIL: return { ...state, productDetail: action.payload };
+    case SET_PRODUCT_DETAIL_FETCH_STATE: return { ...state, productDetailFetchState: action.payload };
+    case SET_PRODUCT_DETAIL_ERROR: return { ...state, productDetailError: action.payload };
+    case SET_PRODUCT_DETAIL_REQUEST_ID: return { ...state, productDetailRequestId: action.payload };
     case SET_TOTAL: return { ...state, total: action.payload };
     case SET_FETCH_STATE: return { ...state, fetchState: action.payload };
     case SET_FETCH_ERROR: return { ...state, fetchError: action.payload };

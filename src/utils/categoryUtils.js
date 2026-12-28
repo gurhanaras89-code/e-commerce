@@ -33,6 +33,32 @@ export function getCategoryPath(category) {
   return `/shop/${gender}/${name}/${category.id}`;
 }
 
+function getProductSlug(name) {
+  return String(name ?? "")
+    .trim()
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "product";
+}
+
+export function getProductDetailPath(product, categories = [], route = {}) {
+  const categoryId = product.category_id ?? route.categoryId;
+  const routeMatchesProduct = route.categoryId
+    && (product.category_id == null || String(product.category_id) === String(route.categoryId));
+  const category = routeMatchesProduct
+    ? { id: route.categoryId, gender: route.gender, title: route.categoryName }
+    : categories.find((item) => String(item.id) === String(categoryId));
+  const categoryGender = category ? getCategoryGender(category) : "";
+  const gender = categoryGender || "unisex";
+  const categoryName = normalizeText(category?.title ?? category?.name) || "uncategorized";
+  const resolvedCategoryId = category?.id ?? categoryId ?? "0";
+
+  return `/shop/${gender}/${categoryName}/${encodeURIComponent(resolvedCategoryId)}/${getProductSlug(product.name)}/${encodeURIComponent(product.id)}`;
+}
+
 export function getTopCategories(categories, limit = 5) {
   return [...categories]
     .sort((left, right) => {
