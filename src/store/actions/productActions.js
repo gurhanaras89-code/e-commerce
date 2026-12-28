@@ -2,6 +2,10 @@ import {
   SET_CATEGORIES,
   SET_CATEGORIES_ERROR,
   SET_CATEGORIES_FETCH_STATE,
+  SET_PRODUCT_DETAIL,
+  SET_PRODUCT_DETAIL_ERROR,
+  SET_PRODUCT_DETAIL_FETCH_STATE,
+  SET_PRODUCT_DETAIL_REQUEST_ID,
   SET_FETCH_ERROR,
   SET_FETCH_REQUEST_ID,
   SET_FETCH_STATE,
@@ -10,14 +14,18 @@ import {
   SET_OFFSET,
   SET_PRODUCT_LIST,
   SET_TOTAL,
-} from "../actionTypes";
-import apiClient from "../../services/apiClient";
-import { PRODUCTS_PER_PAGE } from "../../utils/productPagination";
+} from "../actionTypes.js";
+import apiClient from "../../services/apiClient.js";
+import { PRODUCTS_PER_PAGE } from "../../utils/productPagination.js";
 
 export const setCategories = (categories) => ({ type: SET_CATEGORIES, payload: categories });
 export const setCategoriesFetchState = (fetchState) => ({ type: SET_CATEGORIES_FETCH_STATE, payload: fetchState });
 export const setCategoriesError = (error) => ({ type: SET_CATEGORIES_ERROR, payload: error });
 export const setProductList = (productList) => ({ type: SET_PRODUCT_LIST, payload: productList });
+export const setProductDetail = (product) => ({ type: SET_PRODUCT_DETAIL, payload: product });
+export const setProductDetailFetchState = (fetchState) => ({ type: SET_PRODUCT_DETAIL_FETCH_STATE, payload: fetchState });
+export const setProductDetailError = (error) => ({ type: SET_PRODUCT_DETAIL_ERROR, payload: error });
+export const setProductDetailRequestId = (requestId) => ({ type: SET_PRODUCT_DETAIL_REQUEST_ID, payload: requestId });
 export const setTotal = (total) => ({ type: SET_TOTAL, payload: total });
 export const setFetchState = (fetchState) => ({ type: SET_FETCH_STATE, payload: fetchState });
 export const setFetchError = (error) => ({ type: SET_FETCH_ERROR, payload: error });
@@ -28,7 +36,46 @@ export const setFilter = (filter) => ({ type: SET_FILTER, payload: filter });
 
 let categoriesRequest = null;
 let nextProductsRequestId = 0;
+let nextProductDetailRequestId = 0;
 const productsRequests = new Map();
+
+export const fetchProduct = (productId) => (dispatch, getState) => {
+  const id = Number(productId);
+  const requestId = ++nextProductDetailRequestId;
+  dispatch(setProductDetailRequestId(requestId));
+  dispatch(setProductDetail(null));
+  dispatch(setProductDetailError(null));
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    const error = new Error("This product URL is invalid.");
+    dispatch(setProductDetailFetchState("ERROR"));
+    dispatch(setProductDetailError(error.message));
+    return Promise.reject(error);
+  }
+
+  dispatch(setProductDetailFetchState("FETCHING"));
+  return apiClient.get(`/products/${id}`)
+    .then(({ data }) => {
+      const product = data?.product ?? data;
+      if (!product || typeof product !== "object" || Array.isArray(product) || product.id == null) {
+        throw new Error("The product response has an invalid format.");
+      }
+
+      if (getState().product.productDetailRequestId === requestId) {
+        dispatch(setProductDetail(product));
+        dispatch(setProductDetailFetchState("FETCHED"));
+      }
+      return product;
+    })
+    .catch((error) => {
+      if (getState().product.productDetailRequestId === requestId) {
+        const message = error.response?.data?.message || error.message || "Unable to load this product.";
+        dispatch(setProductDetailError(message));
+        dispatch(setProductDetailFetchState("ERROR"));
+      }
+      throw error;
+    });
+};
 
 export const fetchCategories = () => (dispatch, getState) => {
   const { categories, categoriesFetchState } = getState().product;

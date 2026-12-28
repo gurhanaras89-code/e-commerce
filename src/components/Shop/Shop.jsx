@@ -222,7 +222,9 @@ function Shop() {
                 </button>
               </div>
             ) : productList.length ? (
-              productList.map((product) => <ProductCard key={product.id} product={product} />)
+              productList.map((product) => (
+                <ProductCard categories={categories} key={product.id} product={product} />
+              ))
             ) : (
               <p className="product-status">No products found.</p>
             )}
