@@ -107,6 +107,17 @@
   font-size: 13px;
 }
 
+.navbar-cart-view {
+  display: block;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #23a6f0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .shop-dropdown {
   position: absolute;
   z-index: 20;

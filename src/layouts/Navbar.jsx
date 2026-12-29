@@ -195,6 +195,9 @@ function Navbar() {
                       <span>Subtotal</span>
                       <strong>${cartSubtotal.toFixed(2)}</strong>
                     </p>
+                    <Link className="navbar-cart-view" to="/cart" onClick={() => setCartOpen(false)}>
+                      View cart
+                    </Link>
                   </>
                 )}
               </section>

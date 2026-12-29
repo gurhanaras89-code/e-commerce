@@ -6,6 +6,8 @@ import {
   decrementCartItem,
   incrementCartItem,
   removeCartItem,
+  setCart,
+  setCartItemSelected,
 } from "../actions/shoppingCartActions.js";
 
 test("adding the same product increments its quantity without duplicating it", () => {
@@ -16,7 +18,7 @@ test("adding the same product increments its quantity without duplicating it", (
   );
 
   assert.equal(state.cart.length, 1);
-  assert.deepEqual(state.cart[0], { ...product, quantity: 2 });
+  assert.deepEqual(state.cart[0], { ...product, quantity: 2, selected: true });
 });
 
 test("cart quantity controls increment, decrement, and remove items", () => {
@@ -36,4 +38,21 @@ test("products without an ID are not added", () => {
   const state = shoppingCartReducer(undefined, addToCart({ name: "Unidentified product" }));
 
   assert.deepEqual(state.cart, []);
+});
+
+test("cart item selection is preserved while quantities change", () => {
+  const withItems = shoppingCartReducer(undefined, addToCart({ id: 12, name: "Blue Coat" }));
+  const deselected = shoppingCartReducer(withItems, setCartItemSelected(12, false));
+  const incremented = shoppingCartReducer(deselected, incrementCartItem(12));
+  const restored = shoppingCartReducer(incremented, setCartItemSelected("12", true));
+
+  assert.equal(deselected.cart[0].selected, false);
+  assert.equal(incremented.cart[0].selected, false);
+  assert.equal(restored.cart[0].selected, true);
+});
+
+test("setting cart items defaults selection but keeps explicit unchecked state", () => {
+  const state = shoppingCartReducer(undefined, setCart([{ id: 12 }, { id: 13, selected: false }]));
+
+  assert.deepEqual(state.cart.map((item) => item.selected), [true, false]);
 });
