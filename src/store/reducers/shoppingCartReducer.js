@@ -3,6 +3,7 @@ import {
   DECREMENT_CART_ITEM,
   INCREMENT_CART_ITEM,
   REMOVE_CART_ITEM,
+  SET_CART_ITEM_SELECTED,
   SET_ADDRESS,
   SET_CART,
   SET_PAYMENT,
@@ -12,7 +13,14 @@ const initialState = { cart: [], payment: {}, address: {} };
 
 export default function shoppingCartReducer(state = initialState, action) {
   switch (action.type) {
-    case SET_CART: return { ...state, cart: action.payload };
+    case SET_CART:
+      return {
+        ...state,
+        cart: action.payload.map((item) => ({
+          ...item,
+          selected: typeof item.selected === "boolean" ? item.selected : true,
+        })),
+      };
     case ADD_TO_CART: {
       const product = action.payload;
       if (!product || product.id == null) return state;
@@ -26,7 +34,7 @@ export default function shoppingCartReducer(state = initialState, action) {
               ? { ...item, quantity: (Number(item.quantity) || 1) + 1 }
               : item
           ))
-          : [...state.cart, { ...product, quantity: 1 }],
+          : [...state.cart, { ...product, quantity: 1, selected: true }],
       };
     }
     case INCREMENT_CART_ITEM:
@@ -51,6 +59,15 @@ export default function shoppingCartReducer(state = initialState, action) {
       return {
         ...state,
         cart: state.cart.filter((item) => String(item.id) !== String(action.payload)),
+      };
+    case SET_CART_ITEM_SELECTED:
+      return {
+        ...state,
+        cart: state.cart.map((item) => (
+          String(item.id) === String(action.payload.productId)
+            ? { ...item, selected: action.payload.selected }
+            : item
+        )),
       };
     case SET_PAYMENT: return { ...state, payment: action.payload };
     case SET_ADDRESS: return { ...state, address: action.payload };

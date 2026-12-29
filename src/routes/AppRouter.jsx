@@ -8,6 +8,7 @@ import AboutPage from "../pages/AboutPage";
 import SignUpPage from "../pages/SignUpPage";
 import LoginPage from "../pages/LoginPage";
 import BlogPage from "../pages/BlogPage";
+import ShoppingCartPage from "../pages/ShoppingCartPage";
 
 function AppRouter() {
   return (
@@ -15,6 +16,7 @@ function AppRouter() {
       <Switch>
         <Route exact path="/" component={HomePage} />
         <Route exact path="/shop" component={Shop} />
+        <Route exact path="/cart" component={ShoppingCartPage} />
         <Route exact path="/shop/:gender/:categoryName/:categoryId/:productNameSlug/:productId" component={ProductDetail} />
         <Route path="/shop/:gender/:categoryName/:categoryId" component={Shop} />
         <Route path="/product/:id" component={ProductDetail} />
