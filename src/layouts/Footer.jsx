@@ -52,20 +52,32 @@ function Footer() {
               color: "#23A6F0",
             }}
           >
-            <FaFacebook
-              size={18}
-              style={{ cursor: "pointer" }}
-            />
+            <a
+    href="https://github.com/facebook"
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{ color: "inherit" }}
+  >
+    <FaFacebook size={18} style={{ cursor: "pointer" }} />
+  </a>
 
-            <FaInstagram
-              size={18}
-              style={{ cursor: "pointer" }}
-            />
+  <a
+    href="https://github.com/instagram"
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{ color: "inherit" }}
+  >
+    <FaInstagram size={18} style={{ cursor: "pointer" }} />
+  </a>
 
-            <FaTwitter
-              size={18}
-              style={{ cursor: "pointer" }}
-            />
+  <a
+    href="https://github.com/twitter"
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{ color: "inherit" }}
+  >
+    <FaTwitter size={18} style={{ cursor: "pointer" }} />
+  </a>
           </div>
         </div>
       </div>
@@ -217,7 +229,7 @@ function Footer() {
               fontWeight: 600,
             }}
           >
-            Made With Love By Finland All Right Reserved
+            Made by Gürhan with passion...
           </p>
         </div>
       </div>
