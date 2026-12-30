@@ -21,6 +21,15 @@ test("product detail paths use the active matching category route", () => {
   assert.equal(path, "/shop/kadin/outerwear/8/blue-coat/42");
 });
 
+test("homepage product links resolve to the existing detail route", () => {
+  const path = getProductDetailPath(
+    { id: 17, name: "Everyday Tote", category_id: 3 },
+    [{ id: 3, name: "Bags", gender: "women" }],
+  );
+
+  assert.equal(path, "/shop/kadin/bags/3/everyday-tote/17");
+});
+
 test("product detail paths remain valid when category metadata is unavailable", () => {
   const path = getProductDetailPath({ id: 42, name: "", category_id: 8 });
 

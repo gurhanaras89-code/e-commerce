@@ -1,24 +1,22 @@
-import bestseller1 from "../../assets/images/bestseller1.png";
-import bestseller2 from "../../assets/images/bestseller2.png";
-import bestseller3 from "../../assets/images/bestseller3.png";
-import bestseller4 from "../../assets/images/bestseller4.png";
-import bestseller5 from "../../assets/images/bestseller5.png";
-import bestseller6 from "../../assets/images/bestseller6.png";
-import bestseller7 from "../../assets/images/bestseller7.png";
-import bestseller8 from "../../assets/images/bestseller8.png";
-
-const products = [
-  bestseller1,
-  bestseller2,
-  bestseller3,
-  bestseller4,
-  bestseller5,
-  bestseller6,
-  bestseller7,
-  bestseller8,
-];
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import fallbackImage from "../../assets/images/shopA1.png";
+import ImageWithFallback from "../ImageWithFallback";
+import { fetchProducts } from "../../store/actions/productActions";
+import { getImageUrl } from "../../utils/imageUrl";
+import { getProductDetailPath } from "../../utils/categoryUtils";
 
 function Bestseller() {
+  const dispatch = useDispatch();
+  const { categories, productList, fetchState, fetchError } = useSelector((state) => state.product);
+
+  useEffect(() => {
+    dispatch(fetchProducts({ limit: 8, offset: 0 })).catch((error) => {
+      console.error("Failed to fetch homepage products:", error);
+    });
+  }, [dispatch]);
+
   return (
     <section
       style={{
@@ -85,140 +83,144 @@ function Bestseller() {
             rowGap: "55px",
           }}
         >
-          {products.map((image, index) => (
-            <div
-              key={index}
-              style={{
-                textAlign: "center",
-              }}
-            >
-              {/* FOTOĞRAF */}
-              <div
+          {fetchState === "NOT_FETCHED" || fetchState === "FETCHING" ? (
+            <p role="status">Loading products...</p>
+          ) : fetchState === "ERROR" ? (
+            <p role="alert">{fetchError}</p>
+          ) : productList.slice(0, 8).map((product) => {
+            const imageUrl = getImageUrl(product);
+
+            return (
+              <Link
+                key={product.id}
+                to={getProductDetailPath(product, categories)}
+                aria-label={`View ${product.name}`}
                 style={{
-                  width: "100%",
-                  height: "285px",
-                  overflow: "hidden",
+                  color: "inherit",
+                  textAlign: "center",
+                  textDecoration: "none",
                 }}
               >
-                <img
-                  src={image}
-                  alt={`Product ${index + 1}`}
+                {/* FOTOĞRAF */}
+                <div
                   style={{
                     width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    display: "block",
-                  }}
-                />
-              </div>
-
-              {/* ÜRÜN BİLGİSİ */}
-              <div
-                style={{
-                  paddingTop: "16px",
-                }}
-              >
-                <h3
-                  style={{
-                    margin: 0,
-                    fontSize: "11px",
-                    fontWeight: 700,
-                    color: "#252B42",
+                    height: "285px",
+                    overflow: "hidden",
                   }}
                 >
-                  Graphic Design
-                </h3>
+                  <ImageWithFallback
+                    source={imageUrl || fallbackImage}
+                    local={!imageUrl}
+                    alt={product.name}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      display: "block",
+                    }}
+                  />
+                </div>
 
-                <p
-                  style={{
-                    margin: "8px 0 12px",
-                    fontSize: "9px",
-                    fontWeight: 600,
-                    color: "#737373",
-                  }}
-                >
-                  English Department
-                </p>
-
-                {/* FİYAT */}
+                {/* ÜRÜN BİLGİSİ */}
                 <div
                   style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    gap: "5px",
+                    paddingTop: "16px",
                   }}
                 >
-                  <span
+                  <h3
                     style={{
-                      fontSize: "10px",
-                      fontWeight: 600,
-                      color: "#BDBDBD",
-                      textDecoration: "none",
-                    }}
-                  >
-                    $16.48
-                  </span>
-
-                  <span
-                    style={{
-                      fontSize: "10px",
+                      margin: 0,
+                      fontSize: "11px",
                       fontWeight: 700,
-                      color: "#23856D",
+                      color: "#252B42",
                     }}
                   >
-                    $6.48
-                  </span>
+                    {product.name}
+                  </h3>
+
+                  <p
+                    style={{
+                      margin: "8px 0 12px",
+                      fontSize: "9px",
+                      fontWeight: 600,
+                      color: "#737373",
+                    }}
+                  >
+                    {product.description || "Product details"}
+                  </p>
+
+                  {/* FİYAT */}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: "5px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        color: "#23856D",
+                      }}
+                    >
+                      {Number.isFinite(Number(product.price))
+                        ? `$${Number(product.price).toFixed(2)}`
+                        : "Price unavailable"}
+                    </span>
+                  </div>
+
+                  {/* RENKLER */}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      gap: "5px",
+                      marginTop: "12px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: "9px",
+                        height: "9px",
+                        borderRadius: "50%",
+                        backgroundColor: "#23A6F0",
+                      }}
+                    />
+
+                    <span
+                      style={{
+                        width: "9px",
+                        height: "9px",
+                        borderRadius: "50%",
+                        backgroundColor: "#23856D",
+                      }}
+                    />
+
+                    <span
+                      style={{
+                        width: "9px",
+                        height: "9px",
+                        borderRadius: "50%",
+                        backgroundColor: "#E77C40",
+                      }}
+                    />
+
+                    <span
+                      style={{
+                        width: "9px",
+                        height: "9px",
+                        borderRadius: "50%",
+                        backgroundColor: "#252B42",
+                      }}
+                    />
+                  </div>
                 </div>
-
-                {/* RENKLER */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    gap: "5px",
-                    marginTop: "12px",
-                  }}
-                >
-                  <span
-                    style={{
-                      width: "9px",
-                      height: "9px",
-                      borderRadius: "50%",
-                      backgroundColor: "#23A6F0",
-                    }}
-                  />
-
-                  <span
-                    style={{
-                      width: "9px",
-                      height: "9px",
-                      borderRadius: "50%",
-                      backgroundColor: "#23856D",
-                    }}
-                  />
-
-                  <span
-                    style={{
-                      width: "9px",
-                      height: "9px",
-                      borderRadius: "50%",
-                      backgroundColor: "#E77C40",
-                    }}
-                  />
-
-                  <span
-                    style={{
-                      width: "9px",
-                      height: "9px",
-                      borderRadius: "50%",
-                      backgroundColor: "#252B42",
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
