@@ -56,6 +56,13 @@
   color: #1687ca;
 }
 
+.shopping-cart-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 24px;
+}
+
 .shopping-cart-table-wrap {
   overflow-x: auto;
   border: 1px solid #eee;
@@ -205,37 +212,74 @@
   color: #b42318;
 }
 
-.shopping-cart-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-top: 20px;
-  padding: 20px 24px;
+.shopping-cart-summary {
   border: 1px solid #eee;
   background: #fff;
+  padding: 24px;
 }
 
-.shopping-cart-total > div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.shopping-cart-total-label {
+.shopping-cart-summary h2 {
+  margin: 0;
   color: #252b42;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 18px;
 }
 
-.shopping-cart-total-note {
+.shopping-cart-summary-note {
+  margin: 6px 0 20px;
   color: #737373;
   font-size: 12px;
 }
 
-.shopping-cart-total strong {
+.shopping-cart-summary-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eee;
+}
+
+.shopping-cart-summary-line,
+.shopping-cart-summary-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.shopping-cart-summary-line {
+  color: #737373;
+}
+
+.shopping-cart-summary-total {
+  padding: 18px 0 0;
   color: #252b42;
-  font-size: 22px;
+  font-size: 14px;
+}
+
+.shopping-cart-summary-total strong:last-child {
+  font-size: 20px;
+}
+
+.shopping-cart-summary-shipping-note {
+  margin: 16px 0;
+  color: #737373;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.shopping-cart-create-order {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  background: #23a6f0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.shopping-cart-create-order:hover {
+  background: #1687ca;
 }
 
 .shopping-cart-empty {
@@ -285,6 +329,16 @@
   clip-path: inset(50%);
 }
 
+@media (max-width: 900px) {
+  .shopping-cart-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shopping-cart-summary {
+    max-width: none;
+  }
+}
+
 @media (max-width: 640px) {
   .shopping-cart-main {
     padding: 30px 0 44px;
@@ -301,11 +355,4 @@
     font-size: 25px;
   }
 
-  .shopping-cart-total {
-    padding: 17px;
-  }
-
-  .shopping-cart-total strong {
-    font-size: 19px;
-  }
 }

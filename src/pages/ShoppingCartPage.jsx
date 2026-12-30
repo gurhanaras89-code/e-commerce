@@ -12,6 +12,7 @@ import {
 } from "../store/actions/shoppingCartActions";
 import ImageWithFallback from "../components/ImageWithFallback";
 import { getImageUrl } from "../utils/imageUrl";
+import { calculateOrderSummary, formatTurkishLira } from "../utils/orderSummary";
 import "./ShoppingCartPage.css";
 
 function getSellerName(product) {
@@ -29,9 +30,7 @@ function ShoppingCartPage() {
   const cart = useSelector((state) => state.shoppingCart.cart);
   const selectedItems = cart.filter((item) => item.selected !== false);
   const itemCount = cart.reduce((total, item) => total + (Number(item.quantity) || 1), 0);
-  const selectedTotal = selectedItems.reduce((total, item) => (
-    total + (Number(item.price) || 0) * (Number(item.quantity) || 1)
-  ), 0);
+  const orderSummary = calculateOrderSummary(cart);
   const allSelected = cart.length > 0 && selectedItems.length === cart.length;
 
   const selectAllItems = (selected) => {
@@ -62,7 +61,7 @@ function ShoppingCartPage() {
               <Link to="/shop">Start shopping</Link>
             </section>
           ) : (
-            <>
+            <div className="shopping-cart-content">
               <div className="shopping-cart-table-wrap">
                 <table className="shopping-cart-table">
                   <thead>
@@ -116,7 +115,7 @@ function ShoppingCartPage() {
                               </div>
                             </div>
                           </td>
-                          <td className="shopping-cart-price">${validPrice.toFixed(2)}</td>
+                          <td className="shopping-cart-price">{formatTurkishLira(validPrice)}</td>
                           <td>
                             <div className="shopping-cart-quantity" aria-label={`${item.name || "Product"} quantity`}>
                               <button
@@ -132,7 +131,9 @@ function ShoppingCartPage() {
                               >+</button>
                             </div>
                           </td>
-                          <td className="shopping-cart-line-total">${(validPrice * quantity).toFixed(2)}</td>
+                          <td className="shopping-cart-line-total">
+                            {formatTurkishLira(validPrice * quantity)}
+                          </td>
                           <td>
                             <button
                               aria-label={`Remove ${item.name || "product"} from cart`}
@@ -150,14 +151,35 @@ function ShoppingCartPage() {
                 </table>
               </div>
 
-              <section className="shopping-cart-total" aria-live="polite">
-                <div>
-                  <span className="shopping-cart-total-label">Selected items ({selectedItems.length})</span>
-                  <span className="shopping-cart-total-note">Calculated from your selected products</span>
+              <aside className="shopping-cart-summary" aria-label="Sipariş özeti" aria-live="polite">
+                <h2>Sipariş Özeti</h2>
+                <p className="shopping-cart-summary-note">
+                  {selectedItems.length} ürün seçildi
+                </p>
+                <div className="shopping-cart-summary-lines">
+                  <div className="shopping-cart-summary-line">
+                    <span>Ara toplam</span>
+                    <span>{formatTurkishLira(orderSummary.subtotal)}</span>
+                  </div>
+                  <div className="shopping-cart-summary-line">
+                    <span>Kargo</span>
+                    <span>{formatTurkishLira(orderSummary.shipping)}</span>
+                  </div>
+                  <div className="shopping-cart-summary-line">
+                    <span>Kargo indirimi</span>
+                    <span>−{formatTurkishLira(orderSummary.shippingDiscount)}</span>
+                  </div>
                 </div>
-                <strong>${selectedTotal.toFixed(2)}</strong>
-              </section>
-            </>
+                <div className="shopping-cart-summary-total">
+                  <strong>Genel toplam</strong>
+                  <strong>{formatTurkishLira(orderSummary.total)}</strong>
+                </div>
+                <p className="shopping-cart-summary-shipping-note">
+                  150 TL ve üzeri seçili ürünlerde kargo ücretsiz.
+                </p>
+                <button className="shopping-cart-create-order" type="button">Siparişi Oluştur</button>
+              </aside>
+            </div>
           )}
         </div>
       </main>
